@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulador Pro - Conecte iGreen</title>
+    <style>
+        :root { 
+            --verde-claro: #2DB46D; 
+            --verde-escuro: #125c35; 
+            --bg-body: #2DB46D;
+            --bg-card: #ffffff;
+            --texto-principal: #1a1a1a;
+            --texto-apoio: #777777;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --texto-principal: #ffffff;
+            --texto-apoio: #aaaaaa;
+        }
+        
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-body); 
+            margin: 0; padding: 10px; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; 
+        }
+
+        .container { 
+            max-width: 390px; width: 100%; 
+            background: var(--bg-card); border-radius: 30px; 
+            padding: 25px; box-shadow: 0 20px 45px rgba(0,0,0,0.25); 
+            position: relative;
+        }
+
+        .theme-toggle { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+
+        /* Cabeçalho Ajustado */
+        .header-logos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .logo-texto { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; color: var(--texto-apoio); letter-spacing: 0.5px; flex: 1; }
+        .conecte { text-align: left; }
+        .igreen { text-align: right; }
+
+        /* FRASE CENTRAL - VERDE ESCURO E COMPLETA */
+        .frase-principal { 
+            font-size: 1.15rem; 
+            color: var(--verde-escuro); 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            text-align: center; 
+            line-height: 1.2;
+            margin: 10px 0 25px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .input-group { margin-bottom: 12px; text-align: left; }
+        .input-group label { font-size: 9px; font-weight: 800; color: var(--texto-apoio); text-transform: uppercase; margin-bottom: 5px; display: block; padding-left: 5px; }
+        
+        input { 
+            width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid #eee; 
+            font-size: 15px; background: #fafafa; color: var(--texto-principal); outline: none;
+        }
+
+        /* Cidade com letra menor para caber nomes longos */
+        #cidade { font-size: 12px; color: #555; font-weight: 600; }
+
+        .selecao-desconto { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn-desc { flex: 1; padding: 10px; border: 2px solid #eee; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; color: var(--texto-apoio); }
+        .btn-desc.active { border-color: var(--verde-claro); background: var(--verde-claro); color: white; }
+
+        .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .card { background: #f9fdfb; padding: 12px; border-radius: 15px; border: 1px solid #e0f2e9; text-align: center; }
+        .card span { display: block; font-size: 9px; color: #777; font-weight: 700; text-transform: uppercase; }
+        .card strong { font-size: 1rem; color: var(--verde-claro); }
+
+        .res-anual { 
+            margin: 18px 0; background: linear-gradient(135deg, var(--verde-claro), var(--verde-escuro)); 
+            color: white; padding: 20px; border-radius: 20px; text-align: center;
+        }
+        .res-anual span { font-size: 10px; font-weight: 600; text-transform: uppercase; }
+        .res-anual h2 { font-size: 2.3rem; margin: 5px 0 0 0; font-weight: 900; }
+
+        .btn-final { 
+            display: block; background: #25D366; color: white; text-decoration: none; 
+            padding: 18px; border-radius: 15px; font-weight: 800; font-size: 1.1rem; 
+            text-align: center; box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3);
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+<div class="container">
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+    
+    <div class="header-logos">
+        <div class="logo-texto conecte">CONECTE<br>SEU LAR</div>
+        <div class="logo-texto igreen">IGREEN<br>ENERGY</div>
+    </div>
+
+    <div class="frase-principal">
+        GARANTA SEU DESCONTO<br>SEM INVESTIMENTO
+    </div>
+
+    <div class="input-group">
+        <label>Escolha seu Desconto</label>
+        <div class="selecao-desconto">
+            <button class="btn-desc active" onclick="setDesconto(0.08, this)">8%</button>
+            <button class="btn-desc" onclick="setDesconto(0.10, this)">10%</button>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <div class="input-group" style="flex: 1;">
+            <label>Primeiro Nome</label>
+            <input type="text" id="nome" placeholder="Seu nome">
+        </div>
+        <div class="input-group" style="flex: 1;">
+            <label>WhatsApp</label>
+            <input type="tel" id="telefone" placeholder="(00) 00000-0000">
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <div class="input-group" style="flex: 0.8;">
+            <label>CEP</label>
+            <input type="tel" id="cep" placeholder="00000000" maxlength="8" onblur="buscaCep()">
+        </div>
+        <div class="input-group" style="flex: 1.2;">
+            <label>Cidade</label>
+            <input type="text" id="cidade" placeholder="Automático" readonly>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Valor da Conta Mensal (R$)</label>
+        <input type="number" id="valor" placeholder="Ex: 500.00" oninput="calc()">
+    </div>
+
+    <div class="cards">
+        <div class="card"><span>Eco. Mensal</span><strong id="m">R$ 0,00</strong></div>
+        <div class="card"><span>Nova Conta</span><strong id="n">R$ 0,00</strong></div>
+    </div>
+
+    <div class="res-anual">
+        <span>Economia em 1 Ano</span>
+        <h2 id="a">R$ 0,00</h2>
+    </div>
+
+    <a href="#" id="z" class="btn-final" target="_blank">RESGATAR MEU DESCONTO</a>
+</div>
+
+<script>
+    let descontoAtual = 0.08;
+
+    function toggleTheme() {
+        const body = document.body;
+        const current = body.getAttribute('data-theme');
+        body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    function setDesconto(valor, btn) {
+        descontoAtual = valor;
+        document.querySelectorAll('.btn-desc').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        calc();
+    }
+
+    async function buscaCep() {
+        const cep = document.getElementById('cep').value.replace(/\D/g, '');
+        if (cep.length === 8) {
+            try {
+                const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await res.json();
+                if (!data.erro) {
+                    document.getElementById('cidade').value = data.localidade + " (" + data.uf + ")";
+                    calc();
+                }
+            } catch (e) { console.error("Erro CEP"); }
+        }
+    }
+
+    function calc() {
+        const v = parseFloat(document.getElementById('valor').value) || 0;
+        const nome = document.getElementById('nome').value || "Cliente";
+        const tel = document.getElementById('telefone').value || "";
+        const cid = document.getElementById('cidade').value || "";
+        
+        const desc = v * descontoAtual;
+        const anual = desc * 12;
+        const nova = v - desc;
+
+        document.getElementById('m').innerText = "R$ " + desc.toLocaleString('pt-br', {minimumFractionDigits: 2});
+        document.getElementById('n').innerText = "R$ " + nova.toLocaleString('pt-br', {minimumFractionDigits: 2});
+        document.getElementById('a').innerText = "R$ " + anual.toLocaleString('pt-br', {minimumFractionDigits: 2});
+
+        const msg = `Olá! Sou ${nome}. Meu WhatsApp é ${tel}. Moro em ${cid}. Fiz a simulação: economizarei R$ ${anual.toLocaleString('pt-br', {minimumFractionDigits: 2})} por ano com ${descontoAtual*100}% de desconto na iGreen!`;
+        document.getElementById('z').href = `https://wa.me/5598933008672?text=${encodeURIComponent(msg)}`;
+    }
+</script>
+</body>
+</html>
